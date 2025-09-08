@@ -1,0 +1,1441 @@
+{
+	"info": {
+		"_postman_id": "scrapuncle-api-collection",
+		"name": "ScrapUncle Microservices API Collection",
+		"description": "Complete API collection for ScrapUncle microservices backend with Auth, Chat, and Group services. This collection includes end-to-end testing scenarios with proper authentication flow.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "scrapuncle-team"
+	},
+	"item": [
+		{
+			"name": "🔐 Authentication Service",
+			"description": "User authentication, profile management, and friend system endpoints",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/health",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the Auth service is running"
+					},
+					"response": []
+				},
+				{
+					"name": "Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response has token and user data', function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.data).to.have.property('token');",
+									"    pm.expect(responseJson.data).to.have.property('user');",
+									"    pm.expect(responseJson.data.user).to.have.property('id');",
+									"    pm.expect(responseJson.data.user).to.have.property('email');",
+									"    ",
+									"    // Store token and user ID for subsequent requests",
+									"    pm.environment.set('AUTH_TOKEN', responseJson.data.token);",
+									"    pm.environment.set('USER_ID', responseJson.data.user.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"SecurePassword123!\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/auth/register",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new user account. Returns user data and JWT token."
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Login successful with token', function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.data).to.have.property('token');",
+									"    pm.expect(responseJson.data).to.have.property('user');",
+									"    ",
+									"    // Store token and user ID for subsequent requests",
+									"    pm.environment.set('AUTH_TOKEN', responseJson.data.token);",
+									"    pm.environment.set('USER_ID', responseJson.data.user.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"SecurePassword123!\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/auth/login",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with email and password. Returns JWT token for authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/auth/profile",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"profile"
+							]
+						},
+						"description": "Get current user's profile information. Requires authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Update User Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Updated Doe\",\n    \"email\": \"john.updated@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/auth/profile",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"profile"
+							]
+						},
+						"description": "Update user profile information. Both name and email are optional."
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"current_password\": \"SecurePassword123!\",\n    \"new_password\": \"NewSecurePassword456!\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/auth/change-password",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"change-password"
+							]
+						},
+						"description": "Change user password. Requires current password for verification."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Friends List",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/friends",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"friends"
+							]
+						},
+						"description": "Get list of user's friends."
+					},
+					"response": []
+				},
+				{
+					"name": "Send Friend Request",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"friend_email\": \"friend@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/friends/request",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"friends",
+								"request"
+							]
+						},
+						"description": "Send a friend request to another user by email."
+					},
+					"response": []
+				},
+				{
+					"name": "Accept Friend Request",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"friend_email\": \"friend@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/friends/accept",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"friends",
+								"accept"
+							]
+						},
+						"description": "Accept a friend request from another user."
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Friend",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"friend_email\": \"friend@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_BASE_URL}}/api/v1/friends/remove",
+							"host": [
+								"{{AUTH_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"friends",
+								"remove"
+							]
+						},
+						"description": "Remove a friend from user's friends list."
+					},
+					"response": []
+				},
+				{
+					"name": "🔌 WebSocket Real-time Messaging",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "ws://localhost:8081/ws?user_id={{USER_ID}}",
+							"protocol": "ws",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"ws"
+							],
+							"query": [
+								{
+									"key": "user_id",
+									"value": "{{USER_ID}}"
+								}
+							]
+						},
+						"description": "WebSocket connection for real-time messaging via NATS. Connect to receive live message events and group notifications. Send ping messages to test connectivity."
+					},
+					"response": []
+				},
+				{
+					"name": "🔌 WebSocket Group Subscription",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "ws://localhost:8081/ws?user_id={{USER_ID}}&group_id={{GROUP_ID}}",
+							"protocol": "ws",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"ws"
+							],
+							"query": [
+								{
+									"key": "user_id",
+									"value": "{{USER_ID}}"
+								},
+								{
+									"key": "group_id",
+									"value": "{{GROUP_ID}}"
+								}
+							]
+						},
+						"description": "WebSocket connection for group-specific real-time messaging. Subscribe to group events and messages via NATS. After connecting, send a subscribe_group message to activate group event streaming."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "💬 Chat Service",
+			"description": "Real-time messaging, direct messages, and group chat endpoints",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/health",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the Chat service is running"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Direct Message",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Message sent successfully', function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson).to.have.property('message');",
+									"    pm.expect(responseJson.message).to.have.property('id');",
+									"    pm.expect(responseJson.message).to.have.property('content');",
+									"    ",
+									"    // Store message ID for later use",
+									"    pm.environment.set('MESSAGE_ID', responseJson.message.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"recipient_id\": \"{{FRIEND_USER_ID}}\",\n    \"content\": \"Hello! This is a direct message.\",\n    \"metadata\": {\n        \"message_type\": \"text\",\n        \"priority\": \"normal\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/api/v1/chat/send",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"chat",
+								"send"
+							]
+						},
+						"description": "Send a direct message to another user. Either recipient_id or group_id must be provided, but not both."
+					},
+					"response": []
+				},
+				{
+					"name": "Send Group Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"group_id\": \"{{GROUP_ID}}\",\n    \"content\": \"Hello everyone! This is a group message.\",\n    \"metadata\": {\n        \"message_type\": \"text\",\n        \"priority\": \"normal\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/api/v1/chat/send",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"chat",
+								"send"
+							]
+						},
+						"description": "Send a message to a group. The user must be a member of the group."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Direct Messages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/api/v1/chat/direct/{{FRIEND_USER_ID}}?limit=50&offset=0",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"chat",
+								"direct",
+								"{{FRIEND_USER_ID}}"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Get direct messages between current user and another user. Supports pagination with limit and offset."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Group Messages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/api/v1/chat/group/{{GROUP_ID}}?limit=50&offset=0",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"chat",
+								"group",
+								"{{GROUP_ID}}"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Get messages from a group. User must be a member of the group. Supports pagination."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Messages as Read",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message_ids\": [\"{{MESSAGE_ID}}\"]\n}"
+						},
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/api/v1/chat/messages/read",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"chat",
+								"messages",
+								"read"
+							]
+						},
+						"description": "Mark one or more messages as read by the current user."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Message",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/api/v1/chat/messages/{{MESSAGE_ID}}",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"chat",
+								"messages",
+								"{{MESSAGE_ID}}"
+							]
+						},
+						"description": "Delete a message. Only the sender can delete their own messages."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Unread Message Count",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{CHAT_BASE_URL}}/api/v1/chat/unread-count",
+							"host": [
+								"{{CHAT_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"chat",
+								"unread-count"
+							]
+						},
+						"description": "Get the count of unread messages for the current user."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "👥 Group Service",
+			"description": "Group management, member administration, and role-based access control",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/health",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the Group service is running"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Group",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Group created successfully', function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson).to.have.property('group');",
+									"    pm.expect(responseJson.group).to.have.property('id');",
+									"    pm.expect(responseJson.group).to.have.property('name');",
+									"    pm.expect(responseJson.group).to.have.property('owner_id');",
+									"    ",
+									"    // Store group ID for later use",
+									"    pm.environment.set('GROUP_ID', responseJson.group.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"My Awesome Group\",\n    \"description\": \"This is a test group for API testing\"\n}"
+						},
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups"
+							]
+						},
+						"description": "Create a new group. The creator becomes the owner with full permissions."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Group Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}"
+							]
+						},
+						"description": "Get details of a specific group. User must be a member of the group."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Groups",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups"
+							]
+						},
+						"description": "Get all groups that the current user is a member of."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Group",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Updated Group Name\",\n    \"description\": \"Updated description for the group\"\n}"
+						},
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}"
+							]
+						},
+						"description": "Update group information. Only owners and admins can update group details."
+					},
+					"response": []
+				},
+				{
+					"name": "Add Group Member",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"user_id\": \"{{FRIEND_USER_ID}}\",\n    \"role\": \"participant\"\n}"
+						},
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}/members",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}",
+								"members"
+							]
+						},
+						"description": "Get all members of a group with their roles and join dates."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Member Role",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"role\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}/members/{{FRIEND_USER_ID}}/role",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}",
+								"members",
+								"{{FRIEND_USER_ID}}",
+								"role"
+							]
+						},
+						"description": "Update a member's role in the group. Only owners and admins can change roles."
+					},
+					"response": []
+				},
+				{
+					"name": "Remove Group Member",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}/members/{{FRIEND_USER_ID}}",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}",
+								"members",
+								"{{FRIEND_USER_ID}}"
+							]
+						},
+						"description": "Remove a member from the group. Only owners and admins can remove members."
+					},
+					"response": []
+				},
+				{
+					"name": "Leave Group",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}/leave",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}",
+								"leave"
+							]
+						},
+						"description": "Leave a group. Members can leave groups they are part of."
+					},
+					"response": []
+				},
+				{
+					"name": "Accept Group Invitation",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/invitations/{{INVITATION_ID}}/accept",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"invitations",
+								"{{INVITATION_ID}}",
+								"accept"
+							]
+						},
+						"description": "Accept a group invitation. Only the invited user can accept their invitation."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Member Role",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}/members/{{USER_ID}}/role",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}",
+								"members",
+								"{{USER_ID}}",
+								"role"
+							]
+						},
+						"description": "Get a specific member's role in the group."
+					},
+					"response": []
+				},
+				{
+					"name": "Check Permission",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}/permissions/manage_members",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}",
+								"permissions",
+								"manage_members"
+							]
+						},
+						"description": "Check if the current user has a specific permission in the group. Available permissions: manage_members, send_messages, edit_group, delete_group."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Group",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{AUTH_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{GROUP_ID}}",
+							"host": [
+								"{{GROUP_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"groups",
+								"{{GROUP_ID}}"
+							]
+						},
+						"description": "Delete a group permanently. Only the group owner can delete the group."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔄 End-to-End Test Scenarios",
+			"description": "Complete workflow tests that demonstrate the full functionality of the system",
+			"item": [
+				{
+					"name": "Complete User Journey",
+					"description": "This folder contains a complete user journey from registration to group messaging",
+					"item": [
+						{
+							"name": "1. Register First User",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.environment.set('ALICE_TOKEN', pm.response.json().data.token);",
+											"pm.environment.set('ALICE_USER_ID', pm.response.json().data.user.id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Alice Johnson\",\n    \"email\": \"alice@example.com\",\n    \"password\": \"SecurePassword123!\"\n}"
+								},
+								"url": {
+									"raw": "{{AUTH_BASE_URL}}/api/v1/auth/register",
+									"host": [
+										"{{AUTH_BASE_URL}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"auth",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2. Register Second User",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.environment.set('BOB_TOKEN', pm.response.json().data.token);",
+											"pm.environment.set('BOB_USER_ID', pm.response.json().data.user.id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Bob Smith\",\n    \"email\": \"bob@example.com\",\n    \"password\": \"SecurePassword456!\"\n}"
+								},
+								"url": {
+									"raw": "{{AUTH_BASE_URL}}/api/v1/auth/register",
+									"host": [
+										"{{AUTH_BASE_URL}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"auth",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "3. Alice Creates Group",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.environment.set('TEST_GROUP_ID', pm.response.json().group.id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{ALICE_TOKEN}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Test Journey Group\",\n    \"description\": \"A group for testing the complete user journey\"\n}"
+								},
+								"url": {
+									"raw": "{{GROUP_BASE_URL}}/api/v1/groups",
+									"host": [
+										"{{GROUP_BASE_URL}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"groups"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "4. Alice Adds Bob to Group",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{ALICE_TOKEN}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"user_id\": \"{{BOB_USER_ID}}\",\n    \"role\": \"participant\"\n}"
+								},
+								"url": {
+									"raw": "{{GROUP_BASE_URL}}/api/v1/groups/{{TEST_GROUP_ID}}/members",
+									"host": [
+										"{{GROUP_BASE_URL}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"groups",
+										"{{TEST_GROUP_ID}}",
+										"members"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "5. Bob Sends Group Message",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{BOB_TOKEN}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"group_id\": \"{{TEST_GROUP_ID}}\",\n    \"content\": \"Hello Alice! Thanks for adding me to the group.\",\n    \"metadata\": {\n        \"message_type\": \"text\",\n        \"priority\": \"normal\"\n    }\n}"
+								},
+								"url": {
+									"raw": "{{CHAT_BASE_URL}}/api/v1/chat/send",
+									"host": [
+										"{{CHAT_BASE_URL}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"chat",
+										"send"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "6. Alice Reads Group Messages",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{ALICE_TOKEN}}"
+									}
+								],
+								"url": {
+									"raw": "{{CHAT_BASE_URL}}/api/v1/chat/group/{{TEST_GROUP_ID}}?limit=10&offset=0",
+									"host": [
+										"{{CHAT_BASE_URL}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"chat",
+										"group",
+										"{{TEST_GROUP_ID}}"
+									],
+									"query": [
+										{
+											"key": "limit",
+											"value": "10"
+										},
+										{
+											"key": "offset",
+											"value": "0"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"console.log('Executing request to:', pm.request.url.toString());"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"pm.test('Response time is less than 5000ms', function () {",
+					"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+					"});",
+					"",
+					"pm.test('Response has valid JSON', function () {",
+					"    pm.response.to.be.json;",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "AUTH_BASE_URL",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "CHAT_BASE_URL",
+			"value": "http://localhost:8081",
+			"type": "string"
+		},
+		{
+			"key": "GROUP_BASE_URL",
+			"value": "http://localhost:8082",
+			"type": "string"
+		},
+		{
+			"key": "AUTH_TOKEN",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "USER_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "FRIEND_USER_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "GROUP_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "MESSAGE_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "INVITATION_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "ALICE_TOKEN",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "ALICE_USER_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "BOB_TOKEN",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "BOB_USER_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "TEST_GROUP_ID",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

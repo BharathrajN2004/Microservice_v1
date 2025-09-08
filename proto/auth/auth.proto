@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package auth;
+
+option go_package = "github.com/scrapuncle/proto/auth";
+
+import "google/protobuf/timestamp.proto";
+
+// Auth service definition
+service AuthService {
+  // Validate JWT token
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+  
+  // Get user by ID
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  
+  // Get multiple users by IDs
+  rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
+  
+  // Check if users are friends
+  rpc AreFriends(AreFriendsRequest) returns (AreFriendsResponse);
+  
+  // Get user's friends
+  rpc GetUserFriends(GetUserFriendsRequest) returns (GetUserFriendsResponse);
+}
+
+// Request/Response messages
+message ValidateTokenRequest {
+  string token = 1;
+}
+
+message ValidateTokenResponse {
+  bool valid = 1;
+  string user_id = 2;
+  string email = 3;
+  string error = 4;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+  string error = 2;
+}
+
+message GetUsersRequest {
+  repeated string user_ids = 1;
+}
+
+message GetUsersResponse {
+  repeated User users = 1;
+  string error = 2;
+}
+
+message AreFriendsRequest {
+  string user_id = 1;
+  string friend_id = 2;
+}
+
+message AreFriendsResponse {
+  bool are_friends = 1;
+  string error = 2;
+}
+
+message GetUserFriendsRequest {
+  string user_id = 1;
+}
+
+message GetUserFriendsResponse {
+  repeated User friends = 1;
+  string error = 2;
+}
+
+// Data models
+message User {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  bool is_active = 6;
+}

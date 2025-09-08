@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package chat;
+
+option go_package = "github.com/scrapuncle/proto/chat";
+
+import "google/protobuf/timestamp.proto";
+
+// Chat service definition
+service ChatService {
+  // Send message (internal service call)
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  
+  // Get messages between users or in group
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  
+  // Get unread message count
+  rpc GetUnreadCount(GetUnreadCountRequest) returns (GetUnreadCountResponse);
+  
+  // Mark messages as read
+  rpc MarkAsRead(MarkAsReadRequest) returns (MarkAsReadResponse);
+  
+  // Delete message
+  rpc DeleteMessage(DeleteMessageRequest) returns (DeleteMessageResponse);
+  
+  // Get user's recent conversations
+  rpc GetConversations(GetConversationsRequest) returns (GetConversationsResponse);
+}
+
+// Request/Response messages
+message SendMessageRequest {
+  string sender_id = 1;
+  string recipient_id = 2; // For direct messages
+  string group_id = 3; // For group messages
+  string content = 4;
+  MessageType type = 5;
+  map<string, string> metadata = 6;
+}
+
+message SendMessageResponse {
+  Message message = 1;
+  string error = 2;
+}
+
+message GetMessagesRequest {
+  string user_id = 1; // Requesting user
+  string recipient_id = 2; // For direct messages
+  string group_id = 3; // For group messages
+  int32 limit = 4;
+  int32 offset = 5;
+  google.protobuf.Timestamp before = 6; // Get messages before this timestamp
+}
+
+message GetMessagesResponse {
+  repeated Message messages = 1;
+  bool has_more = 2;
+  string error = 3;
+}
+
+message GetUnreadCountRequest {
+  string user_id = 1;
+  string conversation_id = 2; // Optional: specific conversation
+}
+
+message GetUnreadCountResponse {
+  int32 count = 1;
+  string error = 2;
+}
+
+message MarkAsReadRequest {
+  string user_id = 1;
+  repeated string message_ids = 2;
+}
+
+message MarkAsReadResponse {
+  int32 marked_count = 1;
+  string error = 2;
+}
+
+message DeleteMessageRequest {
+  string message_id = 1;
+  string user_id = 2; // User requesting deletion
+}
+
+message DeleteMessageResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message GetConversationsRequest {
+  string user_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message GetConversationsResponse {
+  repeated Conversation conversations = 1;
+  string error = 2;
+}
+
+// Data models
+message Message {
+  string id = 1;
+  string sender_id = 2;
+  string recipient_id = 3; // For direct messages
+  string group_id = 4; // For group messages
+  MessageType type = 5;
+  string content = 6;
+  map<string, string> metadata = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  bool is_read = 10;
+  bool is_deleted = 11;
+  User sender = 12; // Sender details
+}
+
+message Conversation {
+  string id = 1;
+  ConversationType type = 2;
+  string participant_id = 3; // For direct conversations
+  string group_id = 4; // For group conversations
+  Message last_message = 5;
+  int32 unread_count = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  User participant = 8; // For direct conversations
+  Group group = 9; // For group conversations
+}
+
+message User {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  bool is_active = 6;
+}
+
+message Group {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string owner_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  bool is_active = 7;
+}
+
+// Enums
+enum MessageType {
+  MESSAGE_TYPE_UNSPECIFIED = 0;
+  MESSAGE_TYPE_DIRECT = 1;
+  MESSAGE_TYPE_GROUP = 2;
+}
+
+enum ConversationType {
+  CONVERSATION_TYPE_UNSPECIFIED = 0;
+  CONVERSATION_TYPE_DIRECT = 1;
+  CONVERSATION_TYPE_GROUP = 2;
+}

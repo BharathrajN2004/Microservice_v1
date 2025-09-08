@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package group;
+
+option go_package = "github.com/scrapuncle/proto/group";
+
+import "google/protobuf/timestamp.proto";
+
+// Group service definition
+service GroupService {
+  // Get group by ID
+  rpc GetGroup(GetGroupRequest) returns (GetGroupResponse);
+  
+  // Get multiple groups by IDs
+  rpc GetGroups(GetGroupsRequest) returns (GetGroupsResponse);
+  
+  // Get user's groups
+  rpc GetUserGroups(GetUserGroupsRequest) returns (GetUserGroupsResponse);
+  
+  // Check if user is member of group
+  rpc IsGroupMember(IsGroupMemberRequest) returns (IsGroupMemberResponse);
+  
+  // Get group members
+  rpc GetGroupMembers(GetGroupMembersRequest) returns (GetGroupMembersResponse);
+  
+  // Get user's role in group
+  rpc GetUserRole(GetUserRoleRequest) returns (GetUserRoleResponse);
+  
+  // Check if user has permission in group
+  rpc HasPermission(HasPermissionRequest) returns (HasPermissionResponse);
+}
+
+// Request/Response messages
+message GetGroupRequest {
+  string group_id = 1;
+}
+
+message GetGroupResponse {
+  Group group = 1;
+  string error = 2;
+}
+
+message GetGroupsRequest {
+  repeated string group_ids = 1;
+}
+
+message GetGroupsResponse {
+  repeated Group groups = 1;
+  string error = 2;
+}
+
+message GetUserGroupsRequest {
+  string user_id = 1;
+}
+
+message GetUserGroupsResponse {
+  repeated Group groups = 1;
+  string error = 2;
+}
+
+message IsGroupMemberRequest {
+  string group_id = 1;
+  string user_id = 2;
+}
+
+message IsGroupMemberResponse {
+  bool is_member = 1;
+  string error = 2;
+}
+
+message GetGroupMembersRequest {
+  string group_id = 1;
+}
+
+message GetGroupMembersResponse {
+  repeated GroupMember members = 1;
+  string error = 2;
+}
+
+message GetUserRoleRequest {
+  string group_id = 1;
+  string user_id = 2;
+}
+
+message GetUserRoleResponse {
+  string role = 1;
+  string error = 2;
+}
+
+message HasPermissionRequest {
+  string group_id = 1;
+  string user_id = 2;
+  string permission = 3; // e.g., "send_message", "add_member", "remove_member"
+}
+
+message HasPermissionResponse {
+  bool has_permission = 1;
+  string error = 2;
+}
+
+// Data models
+message Group {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string owner_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  bool is_active = 7;
+  int32 member_count = 8;
+}
+
+message GroupMember {
+  string id = 1;
+  string user_id = 2;
+  string group_id = 3;
+  string role = 4; // owner, collaborator, participant, view_only
+  google.protobuf.Timestamp joined_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  bool is_active = 7;
+  User user = 8; // User details
+}
+
+message User {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  bool is_active = 6;
+}
